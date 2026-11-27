@@ -104,3 +104,6 @@ models/phq8_model_synthetic_backup.joblib
 tmp_skill_pkg/
 # 赛题对照材料（答辩用，不入库）
 docs/answer-mapping.md
+
+# TLS 证书与私钥（不得入库）
+tls/

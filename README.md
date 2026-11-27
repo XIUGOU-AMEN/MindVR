@@ -7,9 +7,24 @@
 
 ---
 
+## 在线体验
+
+| 入口 | 地址 | 内容 |
+| --- | --- | --- |
+| **项目展示站** | <https://mindvr.duckdns.org:3001> | 粒子情绪首页、凌空手势互动、MindVR 3D 场景、漂流瓶信箱 |
+| **应用主界面** | <http://1.95.112.107:8080> | 访谈文本 / 音频分析、分数与依据面板、沉浸式场景入口 |
+
+两个入口共用同一套后端（FastAPI + PHQ-8 模型 + MaaS + Redis）。展示站由 `portfolio/` 目录提供，
+是一个零依赖 Node 静态服务，同时承担漂流瓶持久化与 `/api/v1/*` 反向代理。
+
+> 演示环境为按需实例，未演示时会关机以控制成本；如遇无法访问，请先确认实例处于「运行中」。
+
+---
+
 ## 目录
 
 - [执行手册（从零到上线，推荐先读）](docs/RUNBOOK.md)
+- [展示站部署（portfolio · HTTPS · 手势资源）](docs/PORTFOLIO.md)
 - [1. 项目定位](#1-项目定位)
 - [2. 系统架构](#2-系统架构)
 - [3. 目录结构](#3-目录结构)
@@ -42,6 +57,20 @@
 - **离线可跑**：没有 GPU、没有 API Key、没有任何真实数据，也能用合成数据跑通全流程。
 - **可解释输出**：每个预测附带 Top-K 特征归因，直接驱动前端可视化与 VR 氛围。
 - **合规开源**：仓库不含任何 DAIC-WOZ 原始数据、标签或可反推个体的中间产物。
+
+
+### 1.1 模型与指标
+
+PHQ-8 分数由轻量梯度提升模型回归得到，输入包含文本症状线索、声学特征（eGeMAPS）与视觉特征（OpenFace）。
+
+| 训练数据 | 5 折交叉验证 MAE | AUC | 权重文件 |
+| --- | --- | --- | --- |
+| 合成演示数据（仅用于跑通流程） | 0.273 | 0.9969 | `models/phq8_model.joblib` |
+| DAIC-WOZ 真实特征（117 人） | **5.091 ± 0.450** | **0.6964 ± 0.0614** | `models/phq8_model_real.joblib` |
+
+> 对外引用请使用真实数据一栏。合成数据上的高指标只说明流程正确，不代表真实性能。
+> Web 演示路径的声学/视觉维度使用中位数兜底，端到端数值以
+> `python scripts/analyze_multimodal.py --acoustic` 的完整管线为准。
 
 ---
 
@@ -111,6 +140,7 @@ flowchart TB
 ├── frontend/                 React + WebXR 前端
 ├── scripts/                  数据生成、训练、预测、评测
 ├── tests/                    单元测试
+├── portfolio/                展示站（粒子首页 / 凌空手势 / MindVR 3D / 漂流瓶）
 ├── docs/                     架构、合规、华为云部署文档
 ├── data/demo/                合成演示数据（可安全开源）
 ├── models/                   训练产物（joblib）
@@ -126,13 +156,13 @@ flowchart TB
 > 需要分阶段操作步骤、华为云开通顺序与留痕清单，请先读 [`docs/RUNBOOK.md`](docs/RUNBOOK.md)。
 > 环境是否就绪，一条命令即可确认：`py scripts/check_env.py --cloud`
 
-### 5.1 环境要求
+### 4.1 环境要求
 
 - Python 3.10+
 - Node.js 18+（仅前端需要）
 - 无需 GPU，无需联网，无需真实数据集
 
-### 5.2 后端：3 条命令跑通
+### 4.2 后端：3 条命令跑通
 
 ```bash
 python -m venv .venv
@@ -178,7 +208,7 @@ curl -X POST http://127.0.0.1:8000/api/v1/demo
 
 交互式文档：<http://127.0.0.1:8000/docs>
 
-### 5.3 前端
+### 4.3 前端
 
 ```bash
 cd frontend
@@ -189,7 +219,7 @@ npm run dev
 打开 <http://localhost:5173>，点击「运行示例」即可看到完整结果，
 再点击「进入沉浸式场景」体验 WebXR 三维咨询室。
 
-### 5.4 一键 Docker
+### 4.4 一键 Docker
 
 ```bash
 cp .env.example .env
@@ -227,7 +257,7 @@ cp .env.example .env
 
 **安全约束**：`.env` 已被 `.gitignore` 忽略。任何情况下都不要把密钥写进代码或提交到仓库。
 
-### 6.1 切换到华为云 MaaS
+### 5.1 切换到华为云 MaaS
 
 ```bash
 LLM_BACKEND=maas
@@ -342,7 +372,7 @@ MAAS_API_KEY=<你的 API Key>
 5. **Redis**：创建实例后填入 `REDIS_URL`。
 6. **部署**：使用 CodeArts auto-deploy Skill，或直接 `docker compose up -d`。
 
-### 9.1 计费与密钥归属
+### 8.1 计费与密钥归属
 
 本项目**不内置任何凭据**，也不会代替使用者调用他人账号。
 
@@ -383,7 +413,7 @@ docker compose down
 
 ## 10. 开源合规与数据声明
 
-### 11.1 仓库**不包含**什么
+### 10.1 仓库**不包含**什么
 
 - ❌ DAIC-WOZ 原始音视频、转写文本、官方标签
 - ❌ 任何含真实 `participant_id` 的中间表、预测文件、特征文件
@@ -393,7 +423,7 @@ docker compose down
 `.gitignore` 已对上述内容做强制拦截。`data/demo/` 下的数据由
 `scripts/generate_demo_data.py` 用固定随机种子**完全合成**，与任何真实受试者无关。
 
-### 11.2 仓库**包含**什么
+### 10.2 仓库**包含**什么
 
 - ✅ 全部源代码、测试、部署配置
 - ✅ 合成演示数据与训练脚本
@@ -402,7 +432,7 @@ docker compose down
 若提交模型权重，请在模型卡中注明训练数据来源与使用限制。
 本项目的 `LICENSE` 仅在代码部分适用 MIT；**模型权重仅限学术研究使用**。
 
-### 11.3 数据集获取
+### 10.3 数据集获取
 
 DAIC-WOZ 需通过官方渠道申请并签署使用协议，**不得再分发**。
 本项目不提供任何数据下载链接或镜像。详见 [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md)。
