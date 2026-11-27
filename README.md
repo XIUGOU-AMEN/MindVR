@@ -154,6 +154,9 @@ flowchart TB
 
 ## 4. 快速开始
 
+> 本节出现的 `localhost` / `127.0.0.1` 都是**你本机的开发端口**，只有在自己电脑上启动服务后才会生效；
+> 想直接看线上效果，请用文首「在线体验」里的两个公网地址（`https://mindvr.duckdns.org:3001`、`http://1.95.112.107:8080`）。
+
 > 需要分阶段操作步骤、华为云开通顺序与留痕清单，请先读 [`docs/RUNBOOK.md`](docs/RUNBOOK.md)。
 > 环境是否就绪，一条命令即可确认：`py scripts/check_env.py --cloud`
 
@@ -217,7 +220,7 @@ npm install
 npm run dev
 ```
 
-打开 <http://localhost:5173>，点击「运行示例」即可看到完整结果，
+打开 <http://localhost:5173（本机开发服务器）>，点击「运行示例」即可看到完整结果，
 再点击「进入沉浸式场景」体验 WebXR 三维咨询室。
 
 ### 4.4 一键 Docker
@@ -227,8 +230,8 @@ cp .env.example .env
 docker compose up --build
 ```
 
-- 前端：<http://localhost:8080>
-- 后端：<http://localhost:8000/docs>
+- 前端：<http://localhost:8080（本机运行时）>
+- 后端：<http://localhost:8000/docs（本机运行时）>
 
 > 镜像构建阶段会自动生成合成数据并训练演示模型，因此首次构建稍慢。
 
