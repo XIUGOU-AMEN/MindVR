@@ -154,8 +154,9 @@ flowchart TB
 
 ## 4. 快速开始
 
-> 本节出现的 `localhost` / `127.0.0.1` 都是**你本机的开发端口**，只有在自己电脑上启动服务后才会生效；
-> 想直接看线上效果，请用文首「在线体验」里的两个公网地址（`https://mindvr.duckdns.org:3001`、`http://1.95.112.107:8080`）。
+> **只想看效果？** 本作品已部署上线，直接打开：<https://mindvr.duckdns.org:3001>（展示站 / 凌空手势）或 <http://1.95.112.107:8080>（分析界面）。
+>
+> 下面 4.1–4.4 是**本地开发**说明，仅在需要自己跑一份时使用。文中 `8000` / `5173` / `8080` 均为**代码默认端口**，可通过启动参数或 `docker-compose.yml` 修改，请以你本机终端实际输出的端口为准。
 
 > 需要分阶段操作步骤、华为云开通顺序与留痕清单，请先读 [`docs/RUNBOOK.md`](docs/RUNBOOK.md)。
 > 环境是否就绪，一条命令即可确认：`py scripts/check_env.py --cloud`
@@ -210,7 +211,7 @@ curl http://127.0.0.1:8000/api/v1/health
 curl -X POST http://127.0.0.1:8000/api/v1/demo
 ```
 
-交互式文档：<http://127.0.0.1:8000/docs>
+交互式文档：`http://127.0.0.1:8000/docs`（默认端口 8000；若启动时改了 `--port`，请换成你的实际端口）
 
 ### 4.3 前端
 
@@ -220,7 +221,7 @@ npm install
 npm run dev
 ```
 
-打开 <http://localhost:5173（本机开发服务器）>，点击「运行示例」即可看到完整结果，
+打开 `http://localhost:5173`（**Vite 默认端口**，实际以 `npm run dev` 终端打印的地址为准；端口被占用时 Vite 会自动递增），点击「运行示例」即可看到完整结果，
 再点击「进入沉浸式场景」体验 WebXR 三维咨询室。
 
 ### 4.4 一键 Docker
@@ -230,8 +231,8 @@ cp .env.example .env
 docker compose up --build
 ```
 
-- 前端：<http://localhost:8080（本机运行时）>
-- 后端：<http://localhost:8000/docs（本机运行时）>
+- 前端：`http://localhost:8080`（**compose 默认映射**，可在 `docker-compose.yml` 的 `ports` 修改）
+- 后端：`http://localhost:8000/docs`（同上，默认 8000）
 
 > 镜像构建阶段会自动生成合成数据并训练演示模型，因此首次构建稍慢。
 
